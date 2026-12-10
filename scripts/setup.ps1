@@ -8,8 +8,12 @@ Write-Host 'WARNING: deploying rules replaces the default Firestore rules. Revie
 if ((Read-Host 'Type DEPLOY to continue') -cne 'DEPLOY') { throw 'Deployment cancelled.' }
 firebase.cmd login
 if ($LASTEXITCODE -ne 0) { throw 'Firebase login failed.' }
-firebase.cmd deploy --only firestore:rules --project lumen-foundation
-if ($LASTEXITCODE -ne 0) { throw 'Rules deployment failed.' }
+node scripts/check-site.cjs
+if ($LASTEXITCODE -ne 0) { throw 'Site checks failed.' }
+node scripts/test-forms.cjs
+if ($LASTEXITCODE -ne 0) { throw 'Form tests failed.' }
+firebase.cmd deploy --only "firestore:rules,firestore:indexes" --project lumen-foundation
+if ($LASTEXITCODE -ne 0) { throw 'Firestore deployment failed.' }
 if (-not $SkipBootstrap) { & (Join-Path $PSScriptRoot 'bootstrap-admin.ps1') }
 Write-Host 'Open https://silly-cheese.github.io/Lumen-Foundation/admin.html and complete email verification.'
 Write-Host 'Complete the launch checklist before collecting real applications.'
