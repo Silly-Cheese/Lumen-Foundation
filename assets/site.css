@@ -33,3 +33,6 @@ footer .bottom{line-height:1.5}
 @media(max-width:650px){.wrap{width:calc(100% - 36px)}.utility .wrap{justify-content:flex-end;gap:13px;flex-wrap:wrap}.utility .login-link{padding-left:12px}.hero-grid{grid-template-columns:1fr;padding:48px 0 32px;gap:24px;min-height:0}.hero h1{font-size:clamp(40px,10vw,59px)}.hero-art{max-width:190px;justify-self:center}.section{padding:48px 0}.split{gap:24px}.textlink{margin-left:0}.document h1{font-size:38px}.bottom{flex-wrap:wrap}.brand{letter-spacing:3px}.brand small{letter-spacing:3px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
 @media print{header{display:none!important}}
+
+/* Lumen 2.0: section navigation is highlighted on child pages too. */
+.navigation nav a[aria-current=location]{color:#795c2e}.navigation nav a[aria-current=location]::after{content:"";position:absolute;height:2px;background:#a4824a;left:0;right:0;bottom:-9px}@media(max-width:760px){#nav a[aria-current=location]::after{display:none}}
