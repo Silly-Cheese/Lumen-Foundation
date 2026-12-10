@@ -46,6 +46,19 @@ service cloud.firestore {
    allow create,update: if admin() && request.resource.data.keys().hasOnly(['title','body','tone','start','end','status','updatedAt']) && str(request.resource.data.title,120) && str(request.resource.data.body,600) && request.resource.data.tone in ['information','important','service'] && request.resource.data.start is timestamp && request.resource.data.end is timestamp && request.resource.data.end>request.resource.data.start && publicStatus(request.resource.data.status) && request.resource.data.updatedAt==request.time;
    allow delete: if false;
   }
+  // Verified account inquiries; one new thread per submission.
+  match /inquiries/{id}{
+   allow create: if verified() && request.resource.data.keys().hasOnly(['ownerUid','email','name','subject','body','category','status','createdAt']) && request.resource.data.ownerUid==request.auth.uid && request.resource.data.email==request.auth.token.email && str(request.resource.data.name,150) && str(request.resource.data.subject,180) && str(request.resource.data.body,5000) && request.resource.data.category in ['general','programs','governance','careers','website'] && request.resource.data.status=='new' && request.resource.data.createdAt==request.time;
+   allow read: if admin() || (verified() && resource.data.ownerUid==request.auth.uid);
+   allow update: if admin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','reply','repliedAt']) && request.resource.data.status in ['new','review','answered','closed'] && optionalText(request.resource.data.reply,8000) && request.resource.data.repliedAt==request.time;
+   allow delete: if false;
+  }
+  match /candidateCorrespondence/{uid}/messages/{id}{
+   allow read: if admin() || (verified() && request.auth.uid==uid);
+   allow create: if admin() && request.resource.data.keys().hasOnly(['position','roleTitle','subject','body','sentAt','sentBy','read']) && str(request.resource.data.position,128) && exists(/databases/$(database)/documents/careersRoles/$(request.resource.data.position)/applications/$(uid)) && request.resource.data.roleTitle==role(request.resource.data.position).title && str(request.resource.data.subject,180) && str(request.resource.data.body,8000) && request.resource.data.sentAt==request.time && request.resource.data.sentBy==request.auth.uid && request.resource.data.read==false;
+   allow update: if verified() && request.auth.uid==uid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read']) && request.resource.data.read==true;
+   allow delete: if false;
+  }
   match /publications/{id}{
    allow read: if admin() || resource.data.status=='published';
    allow create,update: if admin() && request.resource.data.keys().hasOnly(['title','category','reference','summary','body','featured','status','publishedAt','updatedAt']) && str(request.resource.data.title,180) && request.resource.data.category in ['announcement','statement','governance','programs','careers'] && request.resource.data.reference is string && request.resource.data.reference.size()<=80 && str(request.resource.data.summary,500) && str(request.resource.data.body,30000) && request.resource.data.featured is bool && request.resource.data.status in ['draft','published','archived'] && request.resource.data.updatedAt==request.time && (request.resource.data.publishedAt==null || request.resource.data.publishedAt is timestamp) && (request.resource.data.status!='published' || request.resource.data.publishedAt is timestamp);
