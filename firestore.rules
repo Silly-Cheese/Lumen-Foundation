@@ -29,6 +29,23 @@ service cloud.firestore {
   match /{path=**}/applications/{appId}{
    allow list: if verified() && resource.data.get('ownerUid','')==request.auth.uid;
   }
+  function optionalText(v,n){return v is string && v.size()<=n;}
+  function publicStatus(v){return v in ['draft','published','archived'];}
+  match /publicDocuments/{id}{
+   allow read: if admin() || resource.data.status=='published';
+   allow create,update: if admin() && request.resource.data.keys().hasOnly(['title','reference','category','summary','body','url','revision','effectiveDate','status','updatedAt']) && str(request.resource.data.title,180) && str(request.resource.data.reference,100) && request.resource.data.category in ['website','governance','reports','policies','other'] && str(request.resource.data.summary,600) && optionalText(request.resource.data.body,40000) && optionalText(request.resource.data.url,2000) && (request.resource.data.url=='' || request.resource.data.url.matches('https://[^ ]+')) && (request.resource.data.body.size()>0 || request.resource.data.url.size()>0) && str(request.resource.data.revision,40) && optionalText(request.resource.data.effectiveDate,10) && publicStatus(request.resource.data.status) && request.resource.data.updatedAt==request.time;
+   allow delete: if false;
+  }
+  match /websiteContent/{id}{
+   allow read: if admin() || (id=='homepage' && resource.data.status=='published');
+   allow create,update: if admin() && id in ['homepage','homepageDraft'] && request.resource.data.keys().hasOnly(['headline','lead','noticeTitle','noticeText','status','updatedAt']) && str(request.resource.data.headline,160) && str(request.resource.data.lead,600) && str(request.resource.data.noticeTitle,120) && str(request.resource.data.noticeText,600) && ((id=='homepage' && request.resource.data.status=='published') || (id=='homepageDraft' && request.resource.data.status=='draft')) && request.resource.data.updatedAt==request.time;
+   allow delete: if admin() && id in ['homepage','homepageDraft'];
+  }
+  match /websiteNotices/{id}{
+   allow read: if admin() || resource.data.status=='published';
+   allow create,update: if admin() && request.resource.data.keys().hasOnly(['title','body','tone','start','end','status','updatedAt']) && str(request.resource.data.title,120) && str(request.resource.data.body,600) && request.resource.data.tone in ['information','important','service'] && request.resource.data.start is timestamp && request.resource.data.end is timestamp && request.resource.data.end>request.resource.data.start && publicStatus(request.resource.data.status) && request.resource.data.updatedAt==request.time;
+   allow delete: if false;
+  }
   match /publications/{id}{
    allow read: if admin() || resource.data.status=='published';
    allow create,update: if admin() && request.resource.data.keys().hasOnly(['title','category','reference','summary','body','featured','status','publishedAt','updatedAt']) && str(request.resource.data.title,180) && request.resource.data.category in ['announcement','statement','governance','programs','careers'] && request.resource.data.reference is string && request.resource.data.reference.size()<=80 && str(request.resource.data.summary,500) && str(request.resource.data.body,30000) && request.resource.data.featured is bool && request.resource.data.status in ['draft','published','archived'] && request.resource.data.updatedAt==request.time && (request.resource.data.publishedAt==null || request.resource.data.publishedAt is timestamp) && (request.resource.data.status!='published' || request.resource.data.publishedAt is timestamp);
