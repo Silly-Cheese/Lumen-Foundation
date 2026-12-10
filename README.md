@@ -1,4 +1,4 @@
-# Lumen Foundation — Generation 1
+# Lumen Foundation — Generation 2
 
 Public website. GitHub Pages, static HTML/CSS/JS, no build step.
 
@@ -18,4 +18,7 @@ No personal photography, fabricated metrics, claims of tax exemption, unapproved
 7. Initiative integration
 8. Security, accessibility and performance refinement
 
-Firebase project: lumen-foundation. No backend services deployed in Gen 1. Add Auth, Firestore, Functions, Storage and restrictive rules when required. Do not store private records in this public repository.
+Firebase project: lumen-foundation. No backend services deployed in Generations 1–2. Add Auth, Firestore, Functions, Storage and restrictive rules when required. Do not store private records in this public repository.
+
+## Generation 2 publication controls
+The document center currently indexes the two public website statements. Add only explicitly approved public materials to the repository and document index; never commit private records even temporarily. Recruitment remains closed. No financial figures, director names, or legal status assertions are supplied.
