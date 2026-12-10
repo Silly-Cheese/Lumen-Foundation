@@ -1,0 +1,1 @@
+import {publications,card} from "./newsroom-data.js";const target=document.getElementById("home-publications");try{const rows=await publications();if(target&&rows.length){const featured=rows.find(r=>r.featured)||rows[0];target.replaceChildren(card(featured));}}catch(e){/* retain static public information */}
