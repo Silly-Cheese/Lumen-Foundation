@@ -1,4 +1,4 @@
-# Lumen Foundation — Generation 5
+# Lumen Foundation — Generation 6
 
 Public website and standalone careers administration. GitHub Pages hosts the frontend; Firebase Authentication and Firestore serve recruitment and public publishing only. No connection to other organizational systems.
 
@@ -28,3 +28,6 @@ Deployment and browser/emulator tests are required before real use.
 
 ## Public publishing (Generation 5)
 Use communications-admin.html with the same verified authorized account. Create drafts, preview, publish, feature or archive announcements. Published documents are public immediately; do not include confidential information. Drafts and archived records are restricted by Firestore rules. Publication date is set on first publication. Homepage displays a featured or latest record, with static fallback. No publications seeded. Redeploy the combined Firestore rules before testing. Verify unauthorized access, publication and archive behavior before launch.
+
+## Generation 6
+Use admin.html as the authenticated website administration landing page. Public resource directory and FAQ are static and require no Firebase connection. The directory searches page titles and topic descriptions, not private records or live publication contents. GitHub Pages custom 404 assumes the /Lumen-Foundation/ project path; update the base if moving to a custom domain. No additional rules or bootstrap required for this generation.
