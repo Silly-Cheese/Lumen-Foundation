@@ -1,0 +1,4 @@
+import {homepage,notices} from "./public-content.js";
+import {el} from "./firebase-careers.js";
+try{const v=await homepage();if(v){for(const [id,k] of [["home-headline","headline"],["home-lead","lead"],["home-notice-title","noticeTitle"],["home-notice-text","noticeText"]])document.getElementById(id).textContent=v[k]}}catch{/* static fallback */}
+try{const rows=await notices(),root=document.getElementById("home-announcements");function render(){const now=Date.now();root.replaceChildren();for(const n of rows.filter(n=>n.start.toMillis()<=now&&n.end.toMillis()>now)){const section=el("section",undefined,"public-notice "+n.tone),wrap=el("div",undefined,"wrap");wrap.append(el("strong",n.title),el("p",n.body));section.append(wrap);root.append(section)}root.hidden=!root.children.length}render();setInterval(render,30000)}catch{/* no banners when unavailable */}
