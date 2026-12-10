@@ -1,4 +1,4 @@
-# Lumen Foundation — Generation 6
+# Lumen Foundation — Generation 7
 
 Public website and standalone careers administration. GitHub Pages hosts the frontend; Firebase Authentication and Firestore serve recruitment and public publishing only. No connection to other organizational systems.
 
@@ -31,3 +31,6 @@ Use communications-admin.html with the same verified authorized account. Create 
 
 ## Generation 6
 Use admin.html as the authenticated website administration landing page. Public resource directory and FAQ are static and require no Firebase connection. The directory searches page titles and topic descriptions, not private records or live publication contents. GitHub Pages custom 404 assumes the /Lumen-Foundation/ project path; update the base if moving to a custom domain. No additional rules or bootstrap required for this generation.
+
+## Generation 7
+Shared visual refinement, responsive navigation, visible focus states, typography and spacing improvements. The small Login link in public utility navigation opens admin.html; authentication and Firestore authorization remain required. No new backend services. Browser and accessibility testing remain required before launch.
