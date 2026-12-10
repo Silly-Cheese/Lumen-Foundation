@@ -37,3 +37,6 @@ Shared visual refinement, responsive navigation, visible focus states, typograph
 
 ## Lumen 2.0 — Generation 1
 System consistency release: readable Firebase errors, guarded form submission, account verification improvements, expired-position display, publication validation, child-page navigation and Windows CMD-compatible setup scripts. No schema or Firestore rules changes. Existing records remain compatible. Run scripts/check-site.cjs and complete live authentication and recruitment smoke tests before relying on the release.
+
+## Lumen 2.0 — Generation 2
+The administrator overview loads real position, application and publication counts on sign-in and manual refresh. Application queries run in groups of six positions, without reading private notes; incomplete application counts are shown as unavailable. Attention items include new submissions, deadlines within seven days, expired listings and draft publications. Recent activity is derived from current timestamps, not a permanent audit trail. No rules changes or migration required. Live testing remains required.
