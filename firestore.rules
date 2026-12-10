@@ -1,0 +1,23 @@
+rules_version = '2';
+service cloud.firestore {
+ match /databases/{database}/documents {
+  function verified(){return request.auth != null && request.auth.token.email_verified == true;}
+  function admin(){return verified() && exists(/databases/$(database)/documents/careersAdmins/$(request.auth.uid));}
+  function role(id){return get(/databases/$(database)/documents/careersRoles/$(id)).data;}
+  function str(v,n){return v is string && v.size()>0 && v.size()<=n;}
+  match /careersAdmins/{uid}{allow get: if verified() && request.auth.uid==uid; allow list,write: if false;}
+  match /careersRoles/{id}{
+   allow read: if admin() || resource.data.status=='published';
+   allow create,update: if admin() && request.resource.data.keys().hasOnly(['title','area','description','requirements','location','deadline','status','updatedAt','questions']) && str(request.resource.data.title,150) && request.resource.data.area in ['governance','administration','programs','technology','other'] && str(request.resource.data.description,12000) && str(request.resource.data.requirements,8000) && str(request.resource.data.location,150) && request.resource.data.deadline is timestamp && request.resource.data.status in ['draft','published','closed','archived'] && request.resource.data.updatedAt==request.time && request.resource.data.questions is string && request.resource.data.questions.size()<=4000;
+   allow delete: if false;
+   match /applications/{uid}{
+    allow create: if verified() && request.auth.uid==uid && role(id).status=='published' && role(id).deadline>request.time && request.resource.data.keys().hasOnly(['name','email','experience','statement','answers','consent','status','createdAt']) && str(request.resource.data.name,150) && request.resource.data.email==request.auth.token.email && str(request.resource.data.experience,8000) && str(request.resource.data.statement,8000) && request.resource.data.answers is string && request.resource.data.answers.size()<=12000 && request.resource.data.consent==true && request.resource.data.status=='submitted' && request.resource.data.createdAt==request.time;
+    allow get: if admin() || (verified() && request.auth.uid==uid);
+    allow list: if admin();
+    allow update: if admin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','notes','reviewedAt']) && request.resource.data.status in ['submitted','review','interview','recommended','selected','not-selected','withdrawn'] && request.resource.data.notes is string && request.resource.data.notes.size()<=8000 && request.resource.data.reviewedAt==request.time;
+    allow delete: if admin();
+   }
+  }
+  match /{document=**}{allow read,write: if false;}
+ }
+}
