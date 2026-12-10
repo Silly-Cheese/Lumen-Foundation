@@ -46,3 +46,9 @@ Advanced recruitment adds stable requisition references (LUM-REQ plus the existi
 
 ## Lumen 2.0 — Generation 4
 Candidate portal at candidate.html, private cloud drafts, owner-scoped application history and candidate withdrawal before final determination. Deploy updated Firestore rules before using these features. Collection-group query on applications.ownerUid may require a collection-group single-field index; follow Firebase's index error if required. Legacy records without ownerUid can be retrieved using the original position reference; no automatic backfill. No automatic email or messaging. Test two distinct candidate accounts and admin access, including draft isolation and withdrawal. Existing records remain compatible.
+
+## Lumen 2.0 — Generation 5
+Public content administration manages public document text and approved HTTPS links, homepage drafts and publishing, and scheduled homepage notices. Published notices are publicly readable immediately; date windows control display, not confidentiality. Revision labels are not immutable histories. No Storage required.
+
+## Lumen 2.0 — Generation 6
+Verified public inquiries at contact.html, administrative inbox at inquiries-admin.html, reusable recruitment correspondence templates and candidate portal inbox with read indicators. Replies are portal-only; no automatic email service, no anonymous inquiries, and no two-way candidate message thread. Inquiry responses are editable current responses, not a permanent audit trail. Deploy combined rules and indexes before live testing. No real records seeded. Review retention, access isolation and abuse prevention before opening the service publicly.
