@@ -14,8 +14,9 @@ service cloud.firestore {
     allow create: if verified() && request.auth.uid==uid && role(id).status=='published' && role(id).deadline>request.time && request.resource.data.keys().hasOnly(['name','email','experience','statement','answers','consent','status','createdAt']) && str(request.resource.data.name,150) && request.resource.data.email==request.auth.token.email && str(request.resource.data.experience,8000) && str(request.resource.data.statement,8000) && request.resource.data.answers is string && request.resource.data.answers.size()<=12000 && request.resource.data.consent==true && request.resource.data.status=='submitted' && request.resource.data.createdAt==request.time;
     allow get: if admin() || (verified() && request.auth.uid==uid);
     allow list: if admin();
-    allow update: if admin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','notes','reviewedAt']) && request.resource.data.status in ['submitted','review','interview','recommended','selected','not-selected','withdrawn'] && request.resource.data.notes is string && request.resource.data.notes.size()<=8000 && request.resource.data.reviewedAt==request.time;
+    allow update: if admin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','reviewedAt']) && request.resource.data.status in ['submitted','review','interview','recommended','selected','not-selected','withdrawn'] && request.resource.data.reviewedAt==request.time;
     allow delete: if admin();
+    match /private/{noteId}{allow read,delete: if admin(); allow create,update: if admin() && noteId=='review' && request.resource.data.keys().hasOnly(['notes']) && request.resource.data.notes is string && request.resource.data.notes.size()<=8000;}
    }
   }
   match /{document=**}{allow read,write: if false;}
