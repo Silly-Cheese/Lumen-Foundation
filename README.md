@@ -1,24 +1,24 @@
-# Lumen Foundation — Generation 2
+# Lumen Foundation — Generation 3
 
-Public website. GitHub Pages, static HTML/CSS/JS, no build step.
+Standalone public website and careers section. GitHub Pages, static HTML/CSS/JS, no build step. No connection to internal systems, Firebase, candidate accounts or private records.
 
 ## Publish
 Settings → Pages → Deploy from a branch → main → / (root) → Save.
 
 ## Editorial rules
-No personal photography, fabricated metrics, claims of tax exemption, unapproved governance documents, or paid positions. All service is unpaid until further notice. Recruitment remains closed pending authorization. Confirm program relationships and public wording before launch.
+All positions are unpaid volunteer service until further notice. No personal photographs, fabricated metrics, unapproved documents or claims of tax exemption. Recruitment remains closed pending authorization.
 
-## Roadmap (8 generations)
+## Careers publishing
+Current openings intentionally lists zero roles. To publish an authorized opening, add an article with class rolelisting and data-area (governance, administration, programs, technology) inside role-list in openings.html. Include title, responsibilities, eligibility, unpaid status, deadline if applicable and an approved application channel. Update the initial count and no-script message. Never commit candidate data. Search filters the listed articles locally.
+
+## Revised roadmap (8 generations)
 1. Public website and identity
 2. Governance, transparency and document center
-3. Board recruitment and candidate portal
-4. Secure administration and permissions
-5. Executive Office
-6. Lumen Connect
-7. Initiative integration
-8. Security, accessibility and performance refinement
+3. Careers and volunteer opportunities
+4. Public recruitment listings and authorized application instructions
+5. Public information and newsroom refinement
+6. Public resources and navigation improvements
+7. Mobile, accessibility and editorial review
+8. Performance, security and final launch review
 
-Firebase project: lumen-foundation. No backend services deployed in Generations 1–2. Add Auth, Firestore, Functions, Storage and restrictive rules when required. Do not store private records in this public repository.
-
-## Generation 2 publication controls
-The document center currently indexes the two public website statements. Add only explicitly approved public materials to the repository and document index; never commit private records even temporarily. Recruitment remains closed. No financial figures, director names, or legal status assertions are supplied.
+Internal governance, communications, personnel and recruitment administration are separate projects.
