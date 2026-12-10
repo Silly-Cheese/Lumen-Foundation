@@ -40,3 +40,6 @@ System consistency release: readable Firebase errors, guarded form submission, a
 
 ## Lumen 2.0 — Generation 2
 The administrator overview loads real position, application and publication counts on sign-in and manual refresh. Application queries run in groups of six positions, without reading private notes; incomplete application counts are shown as unavailable. Attention items include new submissions, deadlines within seven days, expired listings and draft publications. Recent activity is derived from current timestamps, not a permanent audit trail. No rules changes or migration required. Live testing remains required.
+
+## Lumen 2.0 — Generation 3
+Advanced recruitment adds stable requisition references (LUM-REQ plus the existing unique position ID), position/candidate search, status filtering, duplication as a new draft, six question types with optional/required responses, and a private five-criterion evaluation rubric. Existing newline questions and plain review notes remain readable. Versioned question and evaluation formats use existing string fields and their existing limits; no rules changes or migration. Custom question validation is client-side, not tamper-proof backend validation. No attachments or automated selection. Test new and legacy forms before accepting real applications.
