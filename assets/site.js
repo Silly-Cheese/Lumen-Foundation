@@ -5,3 +5,6 @@ const sections={'board.html':'governance.html','leadership.html':'governance.htm
 if(nav){for(const a of nav.querySelectorAll('a')){const p=a.getAttribute('href');if(p===current)a.setAttribute('aria-current','page');else if(p===sections[current])a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')}}
 
 for(const a of document.querySelectorAll(".utility a,.side a,.careerlinks a")){if(a.getAttribute("href")===current)a.setAttribute("aria-current","page")}
+
+// Consolidate utility links into the mobile menu without removing desktop access.
+if(menu&&nav){const utility=document.querySelector(".utility");if(utility){const group=document.createElement("div");group.className="mobile-utility-links";group.setAttribute("aria-label","Additional resources");for(const a of utility.querySelectorAll("a"))group.append(a.cloneNode(true));nav.append(group);document.documentElement.classList.add("mobile-public-ready");menu.textContent="Menu ☰";nav.addEventListener("click",()=>{if(matchMedia("(max-width:760px)").matches)menu.setAttribute("aria-expanded","false")})}}
