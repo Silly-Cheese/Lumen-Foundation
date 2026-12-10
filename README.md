@@ -34,3 +34,6 @@ Use admin.html as the authenticated website administration landing page. Public 
 
 ## Generation 7
 Shared visual refinement, responsive navigation, visible focus states, typography and spacing improvements. The small Login link in public utility navigation opens admin.html; authentication and Firestore authorization remain required. No new backend services. Browser and accessibility testing remain required before launch.
+
+## Lumen 2.0 — Generation 1
+System consistency release: readable Firebase errors, guarded form submission, account verification improvements, expired-position display, publication validation, child-page navigation and Windows CMD-compatible setup scripts. No schema or Firestore rules changes. Existing records remain compatible. Run scripts/check-site.cjs and complete live authentication and recruitment smoke tests before relying on the release.
