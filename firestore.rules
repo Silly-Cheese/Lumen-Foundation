@@ -11,13 +11,23 @@ service cloud.firestore {
    allow create,update: if admin() && request.resource.data.keys().hasOnly(['title','area','description','requirements','location','deadline','status','updatedAt','questions']) && str(request.resource.data.title,150) && request.resource.data.area in ['governance','administration','programs','technology','other'] && str(request.resource.data.description,12000) && str(request.resource.data.requirements,8000) && str(request.resource.data.location,150) && request.resource.data.deadline is timestamp && request.resource.data.status in ['draft','published','closed','archived'] && (request.resource.data.status != 'published' || request.resource.data.deadline > request.time) && request.resource.data.updatedAt==request.time && request.resource.data.questions is string && request.resource.data.questions.size()<=4000;
    allow delete: if false;
    match /applications/{uid}{
-    allow create: if verified() && request.auth.uid==uid && role(id).status=='published' && role(id).deadline>request.time && request.resource.data.keys().hasOnly(['name','email','experience','statement','answers','consent','status','createdAt']) && str(request.resource.data.name,150) && request.resource.data.email==request.auth.token.email && str(request.resource.data.experience,8000) && str(request.resource.data.statement,8000) && request.resource.data.answers is string && request.resource.data.answers.size()<=12000 && request.resource.data.consent==true && request.resource.data.status=='submitted' && request.resource.data.createdAt==request.time;
+    allow create: if verified() && request.auth.uid==uid && role(id).status=='published' && role(id).deadline>request.time && request.resource.data.keys().hasOnly(['name','email','experience','statement','answers','consent','status','createdAt','ownerUid','roleTitle']) && request.resource.data.get('ownerUid',uid)==uid && request.resource.data.get('roleTitle',role(id).title)==role(id).title && str(request.resource.data.name,150) && request.resource.data.email==request.auth.token.email && str(request.resource.data.experience,8000) && str(request.resource.data.statement,8000) && request.resource.data.answers is string && request.resource.data.answers.size()<=12000 && request.resource.data.consent==true && request.resource.data.status=='submitted' && request.resource.data.createdAt==request.time;
     allow get: if admin() || (verified() && request.auth.uid==uid);
     allow list: if admin();
     allow update: if admin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','reviewedAt']) && request.resource.data.status in ['submitted','review','interview','recommended','selected','not-selected','withdrawn'] && request.resource.data.reviewedAt==request.time;
+    allow update: if verified() && request.auth.uid==uid && resource.data.status in ['submitted','review','interview','recommended'] && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','withdrawnAt']) && request.resource.data.status=='withdrawn' && request.resource.data.withdrawnAt==request.time;
     allow delete: if admin();
     match /private/{noteId}{allow read,delete: if admin(); allow create,update: if admin() && noteId=='review' && request.resource.data.keys().hasOnly(['notes']) && request.resource.data.notes is string && request.resource.data.notes.size()<=8000;}
    }
+  }
+  // Candidate-owned drafts, separate from submitted records.
+  match /candidateDrafts/{uid}/positions/{id}{
+   allow read,delete: if verified() && request.auth.uid==uid;
+   allow create,update: if verified() && request.auth.uid==uid && role(id).status=='published' && role(id).deadline>request.time && !exists(/databases/$(database)/documents/careersRoles/$(id)/applications/$(uid)) && request.resource.data.keys().hasOnly(['title','name','experience','statement','responses','formVersion','updatedAt']) && request.resource.data.keys().hasAll(['title','name','experience','statement','responses','formVersion','updatedAt']) && request.resource.data.title==role(id).title && request.resource.data.name is string && request.resource.data.name.size()<=150 && request.resource.data.experience is string && request.resource.data.experience.size()<=8000 && request.resource.data.statement is string && request.resource.data.statement.size()<=8000 && request.resource.data.responses is string && request.resource.data.responses.size()<=16000 && request.resource.data.formVersion==role(id).questions && request.resource.data.updatedAt==request.time;
+  }
+  // Collection-group queries require an explicit owner filter.
+  match /{path=**}/applications/{appId}{
+   allow list: if verified() && resource.data.get('ownerUid','')==request.auth.uid;
   }
   match /publications/{id}{
    allow read: if admin() || resource.data.status=='published';
