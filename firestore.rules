@@ -4,17 +4,17 @@ service cloud.firestore {
   function verified(){return request.auth != null && request.auth.token.email_verified == true;}
   function admin(){return verified() && exists(/databases/$(database)/documents/careersAdmins/$(request.auth.uid)) && get(/databases/$(database)/documents/careersAdmins/$(request.auth.uid)).data.enabled == true;}
   function role(id){return get(/databases/$(database)/documents/careersRoles/$(id)).data;}
-  function str(v,n){return v is string && v.size()>0 && v.size()<=n;}
+  function str(v,n){return v is string && v.size()>0 && v.size()<=n && v.matches('(?s).*[^\\s].*');}
   match /careersAdmins/{uid}{allow get: if verified() && request.auth.uid==uid; allow list,write: if false;}
   match /careersRoles/{id}{
    allow read: if admin() || resource.data.status=='published';
    allow create,update: if admin() && request.resource.data.keys().hasOnly(['title','area','description','requirements','location','deadline','status','updatedAt','questions']) && str(request.resource.data.title,150) && request.resource.data.area in ['governance','administration','programs','technology','other'] && str(request.resource.data.description,12000) && str(request.resource.data.requirements,8000) && str(request.resource.data.location,150) && request.resource.data.deadline is timestamp && request.resource.data.status in ['draft','published','closed','archived'] && (request.resource.data.status != 'published' || request.resource.data.deadline > request.time) && request.resource.data.updatedAt==request.time && request.resource.data.questions is string && request.resource.data.questions.size()<=4000;
    allow delete: if false;
    match /applications/{uid}{
-    allow create: if verified() && request.auth.uid==uid && role(id).status=='published' && role(id).deadline>request.time && request.resource.data.keys().hasOnly(['name','email','experience','statement','answers','consent','status','createdAt','ownerUid','roleTitle']) && request.resource.data.get('ownerUid',uid)==uid && request.resource.data.get('roleTitle',role(id).title)==role(id).title && str(request.resource.data.name,150) && request.resource.data.email==request.auth.token.email && str(request.resource.data.experience,8000) && str(request.resource.data.statement,8000) && request.resource.data.answers is string && request.resource.data.answers.size()<=12000 && request.resource.data.consent==true && request.resource.data.status=='submitted' && request.resource.data.createdAt==request.time;
+    allow create: if verified() && request.auth.uid==uid && role(id).status=='published' && role(id).deadline>request.time && request.resource.data.keys().hasOnly(['name','email','experience','statement','answers','consent','status','createdAt','ownerUid','roleTitle']) && request.resource.data.ownerUid==uid && request.resource.data.roleTitle==role(id).title && str(request.resource.data.name,150) && request.resource.data.email==request.auth.token.email && str(request.resource.data.experience,8000) && str(request.resource.data.statement,8000) && request.resource.data.answers is string && request.resource.data.answers.size()<=12000 && request.resource.data.consent==true && request.resource.data.status=='submitted' && request.resource.data.createdAt==request.time;
     allow get: if admin() || (verified() && request.auth.uid==uid);
     allow list: if admin();
-    allow update: if admin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','reviewedAt']) && request.resource.data.status in ['submitted','review','interview','recommended','selected','not-selected','withdrawn'] && request.resource.data.reviewedAt==request.time;
+    allow update: if admin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','reviewedAt']) && request.resource.data.status in ['submitted','review','interview','recommended','selected','not-selected','withdrawn'] && (resource.data.status!='withdrawn' || request.resource.data.status=='withdrawn') && request.resource.data.reviewedAt==request.time;
     allow update: if verified() && request.auth.uid==uid && resource.data.status in ['submitted','review','interview','recommended'] && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','withdrawnAt']) && request.resource.data.status=='withdrawn' && request.resource.data.withdrawnAt==request.time;
     allow delete: if admin();
     match /private/{noteId}{allow read,delete: if admin(); allow create,update: if admin() && noteId=='review' && request.resource.data.keys().hasOnly(['notes']) && request.resource.data.notes is string && request.resource.data.notes.size()<=8000;}
@@ -27,7 +27,7 @@ service cloud.firestore {
   }
   // Collection-group queries require an explicit owner filter.
   match /{path=**}/applications/{appId}{
-   allow list: if verified() && resource.data.get('ownerUid','')==request.auth.uid;
+   allow list: if verified() && resource.data.ownerUid==request.auth.uid;
   }
   function optionalText(v,n){return v is string && v.size()<=n;}
   function publicStatus(v){return v in ['draft','published','archived'];}
@@ -50,7 +50,7 @@ service cloud.firestore {
   match /inquiries/{id}{
    allow create: if verified() && request.resource.data.keys().hasOnly(['ownerUid','email','name','subject','body','category','status','createdAt']) && request.resource.data.ownerUid==request.auth.uid && request.resource.data.email==request.auth.token.email && str(request.resource.data.name,150) && str(request.resource.data.subject,180) && str(request.resource.data.body,5000) && request.resource.data.category in ['general','programs','governance','careers','website'] && request.resource.data.status=='new' && request.resource.data.createdAt==request.time;
    allow read: if admin() || (verified() && resource.data.ownerUid==request.auth.uid);
-   allow update: if admin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','reply','repliedAt']) && request.resource.data.status in ['new','review','answered','closed'] && optionalText(request.resource.data.reply,8000) && request.resource.data.repliedAt==request.time;
+   allow update: if admin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','reply','repliedAt']) && request.resource.data.status in ['new','review','answered','closed'] && optionalText(request.resource.data.reply,8000) && (request.resource.data.status!='answered' || str(request.resource.data.reply,8000)) && request.resource.data.repliedAt==request.time;
    allow delete: if false;
   }
   match /candidateCorrespondence/{uid}/messages/{id}{
