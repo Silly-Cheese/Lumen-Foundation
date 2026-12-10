@@ -1,9 +1,9 @@
 import {initializeApp} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
 import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendEmailVerification,sendPasswordResetEmail,signOut,reload} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
-import {getFirestore,collection,doc,getDoc,getDocs,query,where,addDoc,setDoc,updateDoc,deleteDoc,writeBatch,serverTimestamp,Timestamp} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
+import {getFirestore,collection,collectionGroup,doc,getDoc,getDocs,query,where,addDoc,setDoc,updateDoc,deleteDoc,writeBatch,serverTimestamp,Timestamp} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
 const app=initializeApp({apiKey:"AIzaSyCzfW1o6_vv6s3j35M9ONnPHwUN_Kdy3WI",authDomain:"lumen-foundation.firebaseapp.com",projectId:"lumen-foundation",storageBucket:"lumen-foundation.firebasestorage.app",messagingSenderId:"759191034968",appId:"1:759191034968:web:91acef0f602177276cfe2d"});
 const auth=getAuth(app),db=getFirestore(app);
-export {auth,db,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendEmailVerification,sendPasswordResetEmail,signOut,reload,collection,doc,getDoc,getDocs,query,where,addDoc,setDoc,updateDoc,deleteDoc,writeBatch,serverTimestamp,Timestamp};
+export {auth,db,collectionGroup,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendEmailVerification,sendPasswordResetEmail,signOut,reload,collection,doc,getDoc,getDocs,query,where,addDoc,setDoc,updateDoc,deleteDoc,writeBatch,serverTimestamp,Timestamp};
 export const $=id=>document.getElementById(id);
 export const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e};
 export const message=(text)=>{const target=$("message");if(target)target.textContent=text};
